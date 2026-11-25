@@ -7,7 +7,10 @@ app.use(express.urlencoded({ extended: true }));
 
 
 import productRouter from "./routes/product.routes.js"
+import listenerRouter from "./routes/listener.routes.js"
+
 app.use("/api/v1/products", productRouter);
+app.use("/api/v1/listener", listenerRouter);
 
 
 app.use((error, req, res, next) => {
