@@ -1,10 +1,20 @@
 import "dotenv/config";
 import app from "./app.js";
 import { connectDB, disconnectDB } from "./db/index.js";
+import { connectRedis, disconnectRedis } from "./utils/redisClient.js";
 
 const port = Number(process.env.PORT || 3000)
 let server;
 let shuttingDown = false;
+
+async function connectRedisAndDB(){
+    try{
+        await connectRedis();
+        await connectDB();
+    } catch (error){
+        throw new Error("Error while connection Redis and DB: ", error.message)
+    }
+}
 
 async function shutdown(signal){
 
@@ -29,6 +39,7 @@ async function shutdown(signal){
         }
 
         await disconnectDB()
+        await disconnectRedis()
         console.log("shutdown completed")
     } catch (error) {
         console.log("Error while shutting down: ", error)
@@ -44,7 +55,7 @@ process.once("SIGTERM", () => {
     void shutdown("SIGTERM");
 })
 
-connectDB()
+connectRedisAndDB()
 .then(() => {
     server = app.listen(port, () => {
         console.log(`Server is listening on port ${port}`)

@@ -13,11 +13,11 @@ app.use("/api/v1/products", productRouter);
 app.use("/api/v1/listener", listenerRouter);
 
 
-app.use((error, req, res, next) => {
+app.use((error, _, res, _) => {
 
     return res.status(500).json({
         status: 500,
-        statusText: "Internal Server Error"
+        statusText: error.message || "Internal Server Error"
     })
 
 })

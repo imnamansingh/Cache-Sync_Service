@@ -1,3 +1,7 @@
+// Probelms to address:
+// 1. The saved resume token can get ahead of cache processing.
+// 2. Tokens are only persisted during shutdown, so an abrupt stop loses the latest checkpoint.
+
 import "dotenv/config"
 import { connectDB, disconnectDB } from "./db/index.js";
 import { Product } from "./models/product.models.js"
@@ -6,6 +10,7 @@ import { redisClient, connectRedis, disconnectRedis } from "./utils/redisClient.
 const resumeAfterTokenKey = "products_stream:resume_token"
 const TTL_SECONDS = Number(process.env.TTL_SECONDS) || 300;
 let changeStream;
+let resumeAfterObject;
 
 const startChangeStream = async () => {
 
@@ -37,28 +42,18 @@ const startChangeStream = async () => {
         
         try {
 
-            const saveResumeAfterIdInRedis = async () => {
-    
-                const resumeAfterObject = event._id;
-                await redisClient.set(resumeAfterTokenKey, JSON.stringify(resumeAfterObject), {
-                    PX: TTL_SECONDS * 1000
-                })
-    
-            }
+            resumeAfterObject = event._id;
     
             const productId = event.documentKey._id.toString();
             const cacheKey = `product:${productId}`;
     
             if (event.operationType === 'delete') {
                 await redisClient.del(cacheKey);
-                await saveResumeAfterIdInRedis();
                 return;
             }
     
-      
             const remainingPttl = await redisClient.pTTL(cacheKey);
     
-      
             if (remainingPttl > 0 && event.fullDocument) {
                 await redisClient.set(cacheKey, JSON.stringify(event.fullDocument), {
                 PX: remainingPttl
@@ -66,8 +61,6 @@ const startChangeStream = async () => {
                 console.log(`Synced ${cacheKey} in-place (TTL preserved: ${remainingPttl}ms)`);
             }
     
-            await saveResumeAfterIdInRedis();
-
         } catch (error) {
             
             console.log("Error while syncing Product collection and Redis state: ", error.message);
@@ -108,7 +101,11 @@ async function shutdown(signal){
         await changeStream.close();
         await disconnectDB();
 
-        disconnectRedis();
+        await redisClient.set(resumeAfterTokenKey, JSON.stringify(resumeAfterObject), {
+            PX: TTL_SECONDS * 1000
+        })
+
+        await disconnectRedis();
         
         console.log("shutdown completed")
 

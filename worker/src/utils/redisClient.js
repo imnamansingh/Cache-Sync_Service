@@ -15,12 +15,12 @@ async function connectRedis() {
 
 }
 
-function disconnectRedis() {
+async function disconnectRedis() {
 
   if(redisClient.isOpen){
-    redisClient.destroy()
+    await redisClient.quit()
   }
-  
+
 }
 
 export { redisClient, connectRedis, disconnectRedis };

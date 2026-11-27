@@ -1,8 +1,8 @@
 import { Router } from "express";
 import {
-    getRedisState
+    getCurrentState
 } from "../controllers/listener.controllers.js"
 
 const router = Router();
 
-router.route("/:key").get(getRedisState)
+router.route("/current-state").get(getCurrentState)
