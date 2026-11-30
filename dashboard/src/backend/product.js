@@ -2,14 +2,14 @@ import conf from "../conf/index.js"
 
 const url = `${conf.serverURL}/api/v1/products`
 
-const requestProduct = async (action, path, options) => {
+const requestProduct = async ( path, options) => {
     try {
         const response = await fetch(`${url}${path}`, options)
         const result = await response.json()
 
         if (!response.ok) {
             throw new Error(
-                result.statusText || `Request failed with status ${response.status}`
+                result.message || `Request failed with status ${response.status}`
             )
         }
 
@@ -17,21 +17,19 @@ const requestProduct = async (action, path, options) => {
 
     } catch (error) {
 
-        return {
-            error: `Failed to ${action}: ${error.message}`
-        };
+        throw error;
         
     }
 }
 
 const getProduct = async (id) => {
-    return requestProduct("get product", `/${encodeURIComponent(id)}`, {
+    return requestProduct( `/${encodeURIComponent(id)}`, {
         method: "GET"
     })
 }
 
 const createProduct = async (data) => {
-    return requestProduct("create product", "", {
+    return requestProduct( "", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -41,7 +39,7 @@ const createProduct = async (data) => {
 }
 
 const updateProduct = async (id, data) => {
-    return requestProduct("update product", `/${encodeURIComponent(id)}`, {
+    return requestProduct( `/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: {
             "Content-Type": "application/json"
@@ -50,8 +48,15 @@ const updateProduct = async (id, data) => {
     })
 }
 
+const deleteProduct = async (id) => {
+    return requestProduct( `/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+    })
+}
+
 export {
     getProduct,
     createProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct
 }

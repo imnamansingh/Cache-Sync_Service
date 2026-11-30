@@ -2,7 +2,8 @@ import { Router } from "express";
 import {
     getProduct,
     createProduct,
-    updateProduct
+    updateProduct,
+    deleteProduct
     
 } from "../controllers/product.controllers.js"
 
@@ -12,6 +13,7 @@ router
     .route("/:productId")
     .get(getProduct)
     .patch(updateProduct)
+    .delete(deleteProduct)
 
 router.route("").post(createProduct)
 

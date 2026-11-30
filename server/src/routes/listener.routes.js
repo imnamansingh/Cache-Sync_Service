@@ -6,3 +6,5 @@ import {
 const router = Router();
 
 router.route("/current-state").get(getCurrentState)
+
+export default router;

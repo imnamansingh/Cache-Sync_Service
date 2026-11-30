@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 const initialState = {
-    activePage: 1
+    activePage: 0
 }
 
 const pageSlice = createSlice({

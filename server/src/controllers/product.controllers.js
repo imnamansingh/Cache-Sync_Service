@@ -16,6 +16,7 @@ function getProductFields(body) {
   return Object.fromEntries(
     PRODUCT_FIELDS
       .filter((field) => Object.hasOwn(body, field))
+      .filter((field) => body[field])
       .map((field) => [field, body[field]])
   );
 }
@@ -79,10 +80,15 @@ const createProduct = async (req, res, next) => {
     return res.status(400).json({ message: "Request body must be a JSON object" });
   }
 
+  const {price, ...restBody} = productFields;
+  const newProduct = {
+    ...restBody,
+    price: Number(price)
+  }
 
   try {
     const product = await Product.create({
-      ...productFields,
+      ...newProduct,
       _id: req.body._id
     });
     return res.status(201).json(product);
@@ -101,10 +107,16 @@ const updateProduct = async (req, res, next) => {
     return res.status(400).json({ message: "No supported product fields to update" });
   }
 
+  const {price, ...updatedProduct} = productFields;
+
+  if(price){
+    updatedProduct.price = Number(price)
+  }
+
   try {
     const product = await Product.findOneAndUpdate(
       { _id: productId },
-      { $set: productFields },
+      { $set: updatedProduct },
       { new: true }
     ).lean();
 
@@ -118,9 +130,28 @@ const updateProduct = async (req, res, next) => {
   }
 }
 
+const deleteProduct = async (req, res)  => {
+
+  const { productId } = req.params;
+
+  if(!productId){
+    return res.status(400).json({ message: "Invalid product Id" });
+  }
+
+  const deletedProduct = await Product.findByIdAndDelete(productId);
+
+  if(!deletedProduct){
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  return res.status(200).json({message: "Product with  the specified Id has been deleted successfully from the DB"})
+
+}
+
 
 export {
   getProduct,
   createProduct,
-  updateProduct
+  updateProduct,
+  deleteProduct
 }
